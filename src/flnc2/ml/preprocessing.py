@@ -74,10 +74,23 @@ def transform(df: pd.DataFrame, p: Preprocessing) -> np.ndarray:
         raise StepError(f"Feature table is missing {len(missing)} column(s) the model "
                         f"needs, e.g. {', '.join(missing[:5])}")
 
-    x = df.copy()
-    x[p.kmer_cols] = _minmax(x[p.kmer_cols].to_numpy(dtype=float), p.kmer_min, p.kmer_max)
-    clipped = x["log_exon_lengths"].clip(p.length_lower, p.length_upper)
-    x["length_scaled"] = _minmax(clipped, p.length_min, p.length_max)
-    x["exon_count_scaled"] = _minmax(x["blockCount"].astype(float),
-                                     p.exon_count_min, p.exon_count_max)
-    return x[p.feature_cols].to_numpy(dtype=np.float32)
+    # Build the model input as arrays instead of adding columns to a copy of
+    # the (very wide) feature table, which pandas warns about and is slow.
+    kmers = _minmax(df[p.kmer_cols].to_numpy(dtype=float), p.kmer_min, p.kmer_max)
+    clipped = df["log_exon_lengths"].clip(p.length_lower, p.length_upper).to_numpy(dtype=float)
+    computed = {
+        "length_scaled": _minmax(clipped, p.length_min, p.length_max),
+        "exon_count_scaled": _minmax(df["blockCount"].to_numpy(dtype=float),
+                                     p.exon_count_min, p.exon_count_max),
+    }
+
+    kmer_index = {c: i for i, c in enumerate(p.kmer_cols)}
+    columns = []
+    for c in p.feature_cols:
+        if c in kmer_index:
+            columns.append(kmers[:, kmer_index[c]])
+        elif c in computed:
+            columns.append(computed[c])
+        else:
+            columns.append(df[c].to_numpy(dtype=float))
+    return np.column_stack(columns).astype(np.float32)
