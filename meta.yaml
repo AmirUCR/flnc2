@@ -1,5 +1,5 @@
 {% set name = "flnc2" %}
-{% set version = "0.1.0" %}
+{% set version = "0.1.2" %}
 {% set python_min = "3.12" %}
 
 package:
@@ -7,7 +7,7 @@ package:
   version: {{ version }}
 
 source:
-  url: https://github.com/AmirUCR/flnc2/archive/refs/tags/v0.1.0.tar.gz
+  url: https://github.com/AmirUCR/flnc2/archive/refs/tags/v0.1.2.tar.gz
   sha256: 9d0abdea84270d0f73dbdefc67cb86193bd052fac75c79bb173e7797d1b43624   # curl -sL <url> | sha256sum
 
 build:
