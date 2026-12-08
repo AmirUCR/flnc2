@@ -42,6 +42,8 @@ class Predict(PipelineStep[PredictionOutputs]):
         
         require_files(self.feature_table_path, self.model_path, self.preprocessing_path)
         # Imported here so the CLI starts quickly and other steps don't load TensorFlow.
+        import os
+        os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
         from tensorflow import keras
 
         df = pd.read_table(self.feature_table_path)
