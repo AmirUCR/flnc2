@@ -7,10 +7,10 @@ name = "flnc2"
 version = "0.1.2"
 description = "Identification of lncRNAs from RNA-seq data using deep learning"
 readme = "README.md"
-license = "MIT"                  # placeholder: set your actual license
+license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"       # PipelineStep[T] syntax needs 3.12+
-authors = [{ name = "Amir Mohseni", email = "amirsadra.mohseni1@umassmed.edu" }]
+authors = [{ name = "Amirsadra Mohseni", email = "amirsadra.mohseni1@umassmed.edu" }]
 dependencies = [
     "numpy",
     "pandas",
